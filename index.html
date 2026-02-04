@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>프리미엄 입사지원자 추천서 생성기 v3.0 (Final)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+    }
+    
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 24px;
+      max-width: 1200px;
+      width: 100%;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+
+    /* 헤더 */
+    .header {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .header h1 { font-size: 22px; font-weight: 700; color: var(--text); margin: 0; }
+    .header h1 span { color: var(--primary); }
+
+    /* 폼 스타일 */
+    .form-group { margin-bottom: 16px; }
+    .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin: 0; }
+    
+    .btn-save-info {
+      background: #e0f2fe; color: #0284c7; border: none; padding: 4px 8px; 
+      border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; transition: 0.2s;
+    }
+    .btn-save-info:hover { background: #bae6fd; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .row { display: flex; gap: 10px; }
+    .row > * { flex: 1; }
+
+    /* 강점 태그 */
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag-label {
+      cursor: pointer;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: #64748b;
+      transition: 0.2s;
+      user-select: none;
+    }
+    .tag-label:hover { background: #e2e8f0; }
+    .tag-label:has(input:checked) {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .tag-label input { display: none; }
+
+    /* 버튼 */
+    .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+    button.main-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: white; border: 1px solid var(--border); color: var(--text); }
+    .btn-secondary:hover { background: #f8fafc; }
+
+    /* 미리보기 영역 */
+    .preview-header-box {
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .title-row { display: flex; gap: 10px; align-items: center; }
+    
+    .title-input { 
+      background: #f1f5f9; 
+      border: 1px solid #cbd5e1; 
+      border-radius: 6px;
+      padding: 8px 12px; 
+      font-size: 14px; 
+      font-weight: 500;
+      color: #333; 
+      flex: 1; 
+      transition: 0.2s;
+    }
+    .title-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .btn-copy-sm {
+      padding: 8px 16px; 
+      font-size: 13px; 
+      background: #334155; 
+      color: white; 
+      border-radius: 6px; 
+      flex: unset; 
+      width: auto; 
+      border: none; 
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-copy-sm:hover { background: #1e293b; }
+
+    .paper {
+      background: white;
+      min-height: 600px;
+      padding: 40px;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    }
+    
+    .preview-body { font-size: 15px; line-height: 1.7; color: #333; }
+    
+    .incentive-box {
+      margin-top: 25px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+  
+    /* 강점 선택 목록 */
+    .strength-list { display: flex; flex-direction: column; gap: 8px; }
+    .strength-item {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px;
+      background: #ffffff;
+    }
+    .strength-item .meta { flex: 1; padding-right: 10px; }
+    .strength-item .label { font-weight: 700; color: #0f172a; font-size: 13px; margin-bottom: 4px; }
+    .strength-item .sentence { color: #334155; font-size: 12px; line-height: 1.45; }
+    .strength-item .remove-btn {
+      border: none; background: transparent; cursor: pointer;
+      font-size: 14px; color: #64748b; padding: 0 4px;
+    }
+    .strength-item .remove-btn:hover { color: #0f172a; }
+
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header class="header">
+    <h1><span>Premium</span> 추천서 생성기</h1>
+    <div style="font-size: 13px; color: #64748b;">
+      본문 상단에 수신/발신자 표기
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="form-group row">
+      <div><label>작성일자</label><input type="date" id="date"></div>
+      <div><label>문서번호</label><input id="docNo" placeholder="예: 2026-001"></div>
+    </div>
+
+    <div class="form-group">
+      <label>수신 기업 / 담당자</label>
+      <input id="company" placeholder="예: ㈜OOO  / ㈜OOO 홍길동">
+    </div>
+
+    <div class="form-group row">
+      <div>
+        <label>추천 직무</label>
+        <select id="job">
+          <option value="생산·제조">생산·제조 (현장직)</option>
+          <option value="사무·행정">사무·행정 (총무/경리)</option>
+          <option value="영업·CS">영업·CS (고객응대)</option>
+          <option value="물류·자재">물류·자재 (창고관리)</option>
+          <option value="서비스">서비스 (매장/식음료)</option>
+          <option value="시설·미화">시설·미화 (청소/관리)</option>
+          <option value="IT·기술">IT·기술 (개발/엔지니어)</option>
+          <option value="custom">직접 입력</option>
+        </select>
+        <input id="jobCustom" style="display:none; margin-top:5px;" placeholder="직무명 입력">
+      </div>
+      <div>
+        <label>문구 톤(Tone)</label>
+        <select id="tone">
+          <option value="standard">정중하게 (기본)</option>
+          <option value="confident">자신감 있게 (강조)</option>
+          <option value="soft">부드럽게 (친화)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group row">
+      <div><label>지원자 성명</label><input id="candidateName" placeholder="지원자 이름"></div>
+      <div><label>경력/특이사항</label><input id="candidateNote" placeholder="예: 동종업계 3년"></div>
+    </div>
+
+    <div class="form-group">
+      <div class="label-row">
+        <label>발신 기관 정보</label>
+        <button type="button" class="btn-save-info" onclick="saveDefaults()">💾 정보 저장</button>
+      </div>
+
+      <div class="row" style="margin-bottom:8px;">
+        <select id="orgSelect" aria-label="발신기관 선택">
+          <option value="main">(주)좋은일자리</option>
+          <option value="north">(주)좋은일자리 북부센터</option>
+          <option value="west">(주)좋은일자리 서부센터</option>
+          <option value="east">(주)좋은일자리 동구지사</option>
+        </select>
+      </div>
+      
+      <div class="row" style="margin-bottom:8px; align-items:center;">
+        <div style="min-width:72px; font-weight:600; color:#334155;">컨설턴트</div>
+        <select id="senderPerson" aria-label="컨설턴트 선택" style="flex:1;"></select>
+      </div>
+      <div class="row" id="senderPersonCustomRow" style="margin-bottom:8px; align-items:center; display:none;">
+        <div style="min-width:72px;"></div>
+        <input id="senderPersonCustom" type="text" placeholder="예: 홍길동" style="flex:1;">
+      </div>
+
+      <div style="font-size:11px; color:#64748b;">
+        * [저장]을 누르면 다음 방문 시 발신기관/컨설턴트가 자동 입력됩니다.
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="label-row" style="justify-content:space-between; align-items:center;">
+        <label style="margin:0;">핵심 강점 (HR 선호)</label>
+        <label style="margin:0; font-size:12px; color:#475569; font-weight:500; display:flex; align-items:center; gap:6px;">
+          <input type="checkbox" id="strengthAll"> 전체 강점 보기
+        </label>
+      </div>
+      <div style="font-size:11px; color:#64748b; margin-top:6px;">* 직무 선택에 맞춘 추천 강점이 먼저 표시됩니다. 필요 시 [전체 강점 보기]를 체크하세요.</div>
+      <div class="row" style="margin-bottom:8px;">
+        <select id="strengthSelect" aria-label="강점 선택">
+          <option value="" selected>강점을 선택하세요</option>
+        </select>
+        <button type="button" class="main-btn btn-secondary" style="padding:10px 12px; width:auto;" onclick="addStrength()">➕ 추가</button>
+      </div>
+
+      <input id="strengthCustom" placeholder="직접 입력 강점(문장 형태로 입력)" style="display:none; margin-bottom:8px;">
+      <div id="strengthList" class="strength-list"></div>
+
+      <div style="font-size:11px; color:#64748b; margin-top:6px;">
+        * 추가한 강점만 추천서 본문에 들어갑니다. (필요 시 목록에서 ×로 삭제)
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>기업 지원금 안내 (상세내용 포함)</label>
+      <div class="tags">
+        <label class="tag-label"><input type="checkbox" id="inc_emp"> 고용촉진장려금</label>
+        <label class="tag-label"><input type="checkbox" id="inc_youth"> 청년일자리도약장려금</label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>추가 코멘트</label>
+      <textarea id="extra" placeholder="예: 즉시 출근 가능하며, 자차 출퇴근이 가능하여 근태가 안정적입니다."></textarea>
+    </div>
+
+    <div class="btn-group">
+      <button class="main-btn btn-primary" onclick="generate()">✨ 추천서 생성하기</button>
+      <button class="main-btn btn-secondary" onclick="copyMail()">📧 본문 복사</button>
+    </div>
+    <div style="text-align:center; margin-top:10px;">
+      <button style="background:none; border:none; color:#94a3b8; font-size:12px; text-decoration:underline; cursor:pointer;" onclick="resetAll()">초기화</button>
+    </div>
+  </section>
+
+  <section class="card" style="background: #e2e8f0; padding: 20px;">
+    <div class="preview-header-box" id="titleBox" style="display:none;">
+      <label style="color:#64748b; font-size:12px;">메일 제목 (클릭하여 수정 가능)</label>
+      <div class="title-row">
+        <input type="text" id="generatedTitle" class="title-input">
+        <button class="btn-copy-sm" onclick="copyTitle()">제목 복사</button>
+      </div>
+    </div>
+
+    <div class="paper" id="paperView">
+      <div class="preview-body" id="mailContent">
+        <div style="color:#94a3b8; text-align:center; padding-top:150px;">
+          <p style="font-size:40px; margin-bottom:10px;">📝</p>
+          좌측 정보를 입력하고<br><b>[추천서 생성하기]</b> 버튼을 눌러주세요.
+        </div>
+      </div>
+
+      <div style="margin-top: 50px; text-align: right; border-top: 1px solid #eee; padding-top: 20px;" id="signatureArea">
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// 강점 데이터 (HR 선호 키워드 반영 버전)
+  const STRENGTHS = [
+    // [공통 - 태도/인성] HR이 가장 먼저 보는 기본기
+    {id:"c1", group:"공통", jobs:["*"], text:"확실한 근태/신뢰", sentence:"지각이나 무단 결근 없이, 정해진 출근 시간을 철저히 준수하는 성실한 근태"},
+    {id:"c2", group:"공통", jobs:["*"], text:"피드백 수용력/성장", sentence:"업무 피드백을 긍정적으로 수용하고, 이를 통해 자신의 업무 방식을 빠르게 개선하는 유연함"},
+    {id:"c3", group:"공통", jobs:["*"], text:"조직 융화/협력", sentence:"기존 구성원들과 원만하게 어울리며, 팀 분위기를 해치지 않고 녹아드는 친화력"},
+    {id:"c4", group:"공통", jobs:["*"], text:"업무 책임감/마무리", sentence:"자신에게 맡겨진 업무는 어려움이 있어도 끝까지 책임지고 마무리하는 완결성"},
+    {id:"c5", group:"공통", jobs:["*"], text:"장기근속 의지", sentence:"단기적인 취업이 아닌, 귀사에서 오랫동안 근무하며 함께 성장하고자 하는 확고한 의지"},
+    {id:"c6", group:"공통", jobs:["*"], text:"능동적 업무 태도", sentence:"시키지 않아도 할 일을 찾아서 수행하며, 현장의 빈틈을 메우는 능동적인 자세"},
+    {id:"c7", group:"공통", jobs:["*"], text:"업무 습득 속도", sentence:"새로운 업무 매뉴얼과 시스템을 이해하는 속도가 빨라 교육 비용이 절감되는 인재"},
+
+    // [생산·제조] 안전과 품질이 핵심
+    {id:"p1", group:"생산·제조", jobs:["생산·제조"], text:"철저한 안전수칙 준수", sentence:"현장 안전 수칙을 생명처럼 지키며, 동료의 안전까지 생각하는 신중한 작업 태도"},
+    {id:"p2", group:"생산·제조", jobs:["생산·제조"], text:"불량률 최소화/꼼꼼함", sentence:"반복적인 작업에서도 집중력을 유지하여 오작업과 불량 발생을 최소화하는 꼼꼼함"},
+    {id:"p3", group:"생산·제조", jobs:["생산·제조"], text:"설비/장비 운영 능력", sentence:"생산 설비 및 장비의 작동 원리를 이해하고 있어, 간단한 트러블 슈팅이 가능함"},
+    {id:"p4", group:"생산·제조", jobs:["생산·제조"], text:"강인한 체력/지구력", sentence:"서서 하는 작업이나 주/야간 교대 근무 등 육체적 부담이 있는 환경도 무리 없이 소화하는 체력"},
+    {id:"p5", group:"생산·제조", jobs:["생산·제조"], text:"공정 흐름 이해", sentence:"전체 생산 공정의 흐름을 파악하고 있어, 전후 공정과의 협업이 매끄러움"},
+
+    // [사무·행정] 효율성과 정확도
+    {id:"o1", group:"사무·행정", jobs:["사무·행정"], text:"실무 엑셀/문서 활용", sentence:"엑셀 함수 및 문서 작성 도구를 능숙하게 다루어, 즉시 실무 투입이 가능한 OA 역량"},
+    {id:"o2", group:"사무·행정", jobs:["사무·행정"], text:"정확한 데이터 처리", sentence:"수치나 텍스트 입력 시 더블 체크를 생활화하여, 행정 오류를 미연에 방지하는 정확성"},
+    {id:"o3", group:"사무·행정", jobs:["사무·행정"], text:"체계적인 일정 관리", sentence:"업무의 우선순위를 명확히 구분하고 마감 기한을 철저히 준수하는 시간 관리 능력"},
+    {id:"o4", group:"사무·행정", jobs:["사무·행정"], text:"원활한 사내외 소통", sentence:"전화 응대 및 이메일 커뮤니케이션 매너를 갖추어 대내외 업무 협조가 매끄러움"},
+
+    // [영업·CS] 매출 기여와 감정 노동 내성
+    {id:"s1", group:"영업·CS", jobs:["영업·CS"], text:"고객 니즈 파악/센스", sentence:"고객의 숨은 니즈를 빠르게 캐치하고 적절한 대안을 제시하여 만족도를 높이는 센스"},
+    {id:"s2", group:"영업·CS", jobs:["영업·CS"], text:"스트레스 내성/마인드", sentence:"다양한 유형의 고객을 응대하며 발생하는 스트레스를 스스로 관리하고 평정심을 유지하는 능력"},
+    {id:"s3", group:"영업·CS", jobs:["영업·CS"], text:"설득력/매출 기여", sentence:"신뢰감을 주는 화법으로 고객을 설득하여 실질적인 매출이나 성과로 연결하는 역량"},
+    {id:"s4", group:"영업·CS", jobs:["영업·CS"], text:"신속한 클레임 대처", sentence:"불만 고객 발생 시, 당황하지 않고 매뉴얼에 따라 신속하고 유연하게 대처하는 위기 관리 능력"},
+
+    // [물류·자재] 정확도와 현장 감각
+    {id:"l1", group:"물류·자재", jobs:["물류·자재"], text:"재고 관리/수불 정확성", sentence:"입출고 내역을 꼼꼼하게 기록하고 관리하여, 재고 로스(Loss)를 줄이는 관리 능력"},
+    {id:"l2", group:"물류·자재", jobs:["물류·자재"], text:"지게차/장비 운전 숙련", sentence:"지게차 등 물류 장비를 능숙하고 안전하게 조작하여 작업 효율을 높임"},
+    {id:"l3", group:"물류·자재", jobs:["물류·자재"], text:"공간 지각/적재 노하우", sentence:"창고 공간을 효율적으로 활용하여 적재하고, 동선을 최적화하는 현장 센스"},
+    {id:"l4", group:"물류·자재", jobs:["물류·자재"], text:"현장 소통/협업", sentence:"배송 기사 및 현장직과 원활하게 소통하며 물류 흐름이 막히지 않게 조율함"},
+
+    // [서비스] 친절과 멀티태스킹
+    {id:"v1", group:"서비스", jobs:["서비스"], text:"밝은 미소/서비스 마인드", sentence:"항상 밝은 표정과 긍정적인 태도로 매장을 방문하는 고객에게 기분 좋은 경험을 제공함"},
+    {id:"v2", group:"서비스", jobs:["서비스"], text:"위생 관념/청결 유지", sentence:"매장 위생과 개인 위생을 철저히 관리하여, 고객에게 신뢰를 주는 이미지를 유지함"},
+    {id:"v3", group:"서비스", jobs:["서비스"], text:"멀티태스킹/동선 효율", sentence:"바쁜 피크 타임에도 여러 주문을 효율적으로 처리하며 침착하게 대응하는 멀티태스킹 능력"},
+
+    // [시설·미화] 보이지 않는 곳의 성실함
+    {id:"f1", group:"시설·미화", jobs:["시설·미화"], text:"보이지 않는 곳의 성실함", sentence:"남들이 보지 않는 곳까지 구석구석 관리하며, 쾌적한 환경을 유지하는 직업윤리"},
+    {id:"f2", group:"시설·미화", jobs:["시설·미화"], text:"안전 사고 예방", sentence:"시설물 위험 요소를 사전에 발견하고 조치하여 안전 사고를 예방하는 눈썰미"},
+    {id:"f3", group:"시설·미화", jobs:["시설·미화"], text:"꾸준함/체력", sentence:"반복되는 육체 업무에도 요령을 피우지 않고 성실하게 수행하는 끈기와 체력"},
+
+    // [IT·기술] 문제 해결과 학습
+    {id:"t1", group:"IT·기술", jobs:["IT·기술"], text:"문제 원인 분석/해결", sentence:"발생한 오류의 근본 원인을 논리적으로 파악하고, 최적의 솔루션을 찾아내는 해결 능력"},
+    {id:"t2", group:"IT·기술", jobs:["IT·기술"], text:"신기술 학습 열정", sentence:"빠르게 변하는 기술 트렌드에 맞춰 지속적으로 학습하고 업무에 적용하려는 성장 욕구"},
+    {id:"t3", group:"IT·기술", jobs:["IT·기술"], text:"협업 툴/커뮤니케이션", sentence:"개발자 및 비개발 직군과의 소통이 원활하며, 협업 툴을 활용한 일정 공유에 능숙함"}
+  ];
+
+
+  const INCENTIVES = {
+    emp: {
+      title: "고용촉진장려금",
+      sub: "인건비 부담 완화",
+      desc: "취업지원프로그램 이수자를 채용한 기업에 지원됩니다.<br>6개월 이상 고용 유지 시, <b>최대 1년간 720만 원</b>(우선지원대상기업 기준)을 지원받으실 수 있어 초기 인건비 부담을 크게 덜어드립니다.",
+      link: "https://www.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000370"
+    },
+    youth: {
+      title: "청년일자리도약장려금",
+      sub: "청년 채용 특별 지원",
+      desc: "취업애로청년을 정규직으로 채용한 5인 이상 기업에 지원됩니다.<br>최장 2년간 <b>최대 1,200만 원</b>까지 지원되는 파격적인 혜택으로, 기업의 재정 안정에 기여합니다.",
+      link: "https://www.ulsan1.kr/busi/busi03.php"
+    }
+  };
+
+  // 초기화 및 정보 불러오기
+  
+  // 선택된 강점 목록(추가형)
+  let selectedStrengthItems = [];
+
+  function renderStrengthList() {
+    const box = document.getElementById('strengthList');
+    if(!box) return;
+    if(selectedStrengthItems.length === 0) {
+      box.innerHTML = `<div style="font-size:12px; color:#94a3b8; padding:10px 0;">선택된 강점이 없습니다.</div>`;
+      return;
+    }
+    box.innerHTML = selectedStrengthItems.map((it, idx) => `
+      <div class="strength-item">
+        <div class="meta">
+          <div class="label">${it.label}</div>
+          <div class="sentence">${it.sentence}</div>
+        </div>
+        <button type="button" class="remove-btn" title="삭제" onclick="removeStrength(${idx})">×</button>
+      </div>
+    `).join('');
+  }
+
+  function addStrength() {
+    const sel = document.getElementById('strengthSelect');
+    const customInput = document.getElementById('strengthCustom');
+    if(!sel) return;
+
+    const v = (sel.value || "").trim();
+    if(!v) { alert("추가할 강점을 선택해 주세요."); return; }
+
+    if(v === "custom") {
+      const txt = (customInput.value || "").trim();
+      if(!txt) { alert("직접 입력 강점을 작성해 주세요."); customInput.focus(); return; }
+      selectedStrengthItems.push({label: "직접 입력", sentence: txt});
+      customInput.value = "";
+      sel.value = "";
+      customInput.style.display = "none";
+      renderStrengthList();
+      return;
+    }
+
+    const found = STRENGTHS.find(s => s.id === v);
+    if(!found) { alert("강점 정보를 찾을 수 없습니다."); return; }
+    selectedStrengthItems.push({label: found.text, sentence: found.sentence});
+    sel.value = "";
+    renderStrengthList();
+  }
+
+  function removeStrength(idx) {
+    selectedStrengthItems.splice(idx, 1);
+    renderStrengthList();
+  }
+
+  // 수신기업 입력 파싱: "회사명" 또는 "회사명 담당자명"
+  function parseReceiver(raw) {
+    const v0 = (raw || "").trim();
+    if(!v0) return { company: "", greeting: "인사담당자님" };
+
+    // 구분자 지원: "회사명 / 담당자명"
+    if(v0.includes("/")) {
+      const parts2 = v0.split("/").map(x => x.trim()).filter(Boolean);
+      const company = parts2[0] || "";
+      const person = parts2[1] || "";
+      let greeting = person ? person : "인사담당자님";
+      if(person && !/님$/.test(greeting)) greeting = greeting + " 님";
+      return { company, greeting };
+    }
+
+    const v = v0.replace(/\s+/g, " ");
+    const parts = v.split(" ");
+    if(parts.length === 1) return { company: v, greeting: "인사담당자님" };
+
+    const person = parts[parts.length - 1];
+    const company = parts.slice(0, -1).join(" ");
+    let greeting = person;
+    if(!/님$/.test(greeting)) greeting = greeting + " 님";
+    return { company, greeting };
+  }
+
+  // 발신기관 데이터(사용자 제공값 고정)
+  const ORG_MAP = {
+    main: {
+      name: "(주)좋은일자리",
+      addr: "울산 남구 수암로 5 로타리빌딩 3~5층",
+      tel: "T.052-966-5001",
+      fax: "F.052-267-3399"
+    },
+    north: {
+      name: "(주)좋은일자리 북부센터",
+      addr: "울산 북구 송내4길 14 2층",
+      tel: "T.052-913-3500",
+      fax: "F.052-913-3502"
+    },
+    west: {
+      name: "(주)좋은일자리 서부센터",
+      addr: "울산 울주군 범서읍 굴화1길 60 2층 202호",
+      tel: "T.052-915-3500",
+      fax: "F.052-915-3502"
+    },
+    east: {
+      name: "(주)좋은일자리 동구지사",
+      addr: "울산 동구 방어진순환도로 678 3층",
+      tel: "T.052-966-3500",
+      fax: "F.052-966-8801"
+    }
+  };
+
+  // 발신기관별 컨설턴트 목록(드롭다운)
+  const STAFF_MAP = {
+    main: ["안혜지","이지은","박주희","김아림","윤희진","정예리","장대관","임진실"],
+    east: ["강혜미","채윤지","김형준","호지희","조일란"],
+    north: ["조원희","안유리","김도영","이혜윤","이나래","박재은","김주혜"],
+    west: ["박은영","유채빈","권혜연"]
+  };
+
+  const STRENGTH_GROUP_ORDER = ["공통","사무·행정","영업·CS","물류·자재","서비스","시설·미화","생산·제조","IT·기술"];
+
+  function populateStaffSelect(preferredName, preferredCustom) {
+    const orgSel = document.getElementById('orgSelect');
+    const staffSel = document.getElementById('senderPerson');
+    const customRow = document.getElementById('senderPersonCustomRow');
+    const customInput = document.getElementById('senderPersonCustom');
+    if(!orgSel || !staffSel) return;
+
+    const orgKey = orgSel.value || "main";
+    const list = STAFF_MAP[orgKey] || [];
+    staffSel.innerHTML = "";
+
+    // 기본 목록
+    list.forEach(n => {
+      const opt = document.createElement('option');
+      opt.value = n;
+      opt.textContent = n;
+      staffSel.appendChild(opt);
+    });
+
+    // 직접입력
+    const optCustom = document.createElement('option');
+    optCustom.value = "__custom__";
+    optCustom.textContent = "직접입력";
+    staffSel.appendChild(optCustom);
+
+    // 선택 우선순위: (1) preferredName가 목록에 있으면 그걸로
+    if(preferredName && list.includes(preferredName)) {
+      staffSel.value = preferredName;
+      if(customRow) customRow.style.display = "none";
+      return;
+    }
+
+    // (2) preferredCustom 값이 있으면 직접입력 모드
+    if(preferredCustom) {
+      staffSel.value = "__custom__";
+      if(customRow) customRow.style.display = "flex";
+      if(customInput) customInput.value = preferredCustom;
+      return;
+    }
+
+    // (3) 기본값: 첫 번째 항목(없으면 직접입력)
+    if(list.length > 0) {
+      staffSel.value = list[0];
+      if(customRow) customRow.style.display = "none";
+    } else {
+      staffSel.value = "__custom__";
+      if(customRow) customRow.style.display = "flex";
+    }
+  }
+
+  function toggleSenderCustom() {
+    const staffSel = document.getElementById('senderPerson');
+    const customRow = document.getElementById('senderPersonCustomRow');
+    if(!staffSel || !customRow) return;
+    customRow.style.display = (staffSel.value === "__custom__") ? "flex" : "none";
+  }
+
+  function getSelectedJobKey() {
+    const jobEl = document.getElementById('job');
+    if(!jobEl) return "custom";
+    return jobEl.value || "custom";
+  }
+
+  function renderStrengthOptions() {
+    const sel = document.getElementById('strengthSelect');
+    if(!sel) return;
+
+    const jobKey = getSelectedJobKey();
+    const allEl = document.getElementById('strengthAll');
+    const showAll = ((allEl && allEl.checked) || (jobKey === "custom"));
+
+    sel.innerHTML = "";
+    const placeholder = document.createElement('option');
+    placeholder.value = "";
+    placeholder.textContent = "강점을 선택하세요";
+    placeholder.selected = true;
+    sel.appendChild(placeholder);
+
+    // 표시할 그룹 결정
+    const allowedGroups = new Set();
+    if(showAll) {
+      STRENGTH_GROUP_ORDER.forEach(g => allowedGroups.add(g));
+    } else {
+      allowedGroups.add("공통");
+      // 직무에 맞는 그룹만 우선 노출
+      const map = {
+        "생산·제조": "생산·제조",
+        "사무·행정": "사무·행정",
+        "영업·CS": "영업·CS",
+        "물류·자재": "물류·자재",
+        "서비스": "서비스",
+        "시설·미화": "시설·미화",
+        "IT·기술": "IT·기술"
+      };
+      allowedGroups.add(map[jobKey] || "공통");
+    }
+
+    STRENGTH_GROUP_ORDER.forEach(groupName => {
+      if(!allowedGroups.has(groupName)) return;
+      const groupItems = STRENGTHS.filter(s => s.group === groupName);
+      if(groupItems.length === 0) return;
+
+      const optgroup = document.createElement('optgroup');
+      optgroup.label = groupName;
+
+      groupItems.forEach(s => {
+        // 직무맞춤 모드일 때는 jobs에 해당 직무가 있거나 공통(*)만 노출
+        if(!showAll && groupName === "공통") {
+          // 공통은 항상
+        } else if(!showAll) {
+          const ok = (s.jobs || []).includes(jobKey);
+          if(!ok) return;
+        }
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = s.text;
+        optgroup.appendChild(opt);
+      });
+
+      if(optgroup.children.length > 0) sel.appendChild(optgroup);
+    });
+
+    const customOpt = document.createElement('option');
+    customOpt.value = "custom";
+    customOpt.textContent = "직접 입력(문장)";
+    sel.appendChild(customOpt);
+  }
+
+
+  // 초기화 및 정보 불러오기
+  window.onload = function() {
+    const dateEl = document.getElementById('date');
+    if(dateEl) dateEl.valueAsDate = new Date();
+
+    // 저장된 값 로드(기관/컨설턴트)
+    loadDefaults();
+
+    // 직무 직접입력 토글 + 강점 목록 갱신
+    const jobEl = document.getElementById('job');
+    if(jobEl) {
+      jobEl.addEventListener('change', function() {
+        const custom = document.getElementById('jobCustom');
+        if(custom) custom.style.display = this.value === 'custom' ? 'block' : 'none';
+        renderStrengthOptions();
+      });
+    }
+
+    // 발신기관 변경 시 컨설턴트 목록 갱신
+    const orgEl = document.getElementById('orgSelect');
+    if(orgEl) {
+      orgEl.addEventListener('change', function() {
+        populateStaffSelect();
+        toggleSenderCustom(); // 기관 변경 시 직접입력 영역 숨김/표시
+      });
+    }
+
+    
+    // 컨설턴트 직접입력 토글
+    const staffEl = document.getElementById('senderPerson');
+    if(staffEl) {
+      staffEl.addEventListener('change', function() {
+        toggleSenderCustom();
+      });
+    }
+    // 강점 UI 초기화
+    renderStrengthOptions();
+
+    const strengthSelect = document.getElementById('strengthSelect');
+    if(strengthSelect) {
+      strengthSelect.addEventListener('change', function() {
+        const customInput = document.getElementById('strengthCustom');
+        if(!customInput) return;
+        if(this.value === "custom") {
+          customInput.style.display = "block";
+          customInput.focus();
+        } else {
+          customInput.style.display = "none";
+          customInput.value = "";
+        }
+      });
+    }
+
+    // 전체 강점 보기 토글
+    const allToggle = document.getElementById('strengthAll');
+    if(allToggle) {
+      allToggle.addEventListener('change', function() {
+        renderStrengthOptions();
+      });
+    }
+  };
+
+
+  function saveDefaults() {
+    const orgKey = document.getElementById('orgSelect') ? document.getElementById('orgSelect').value : "main";
+    const personSel = document.getElementById('senderPerson');
+    const customInput = document.getElementById('senderPersonCustom');
+
+    const personVal = personSel ? personSel.value : "";
+    const customVal = (personVal === "__custom__" && customInput) ? (customInput.value || "").trim() : "";
+
+    localStorage.setItem('myOrgKey', orgKey);
+    localStorage.setItem('mySenderPerson', personVal || "");
+    localStorage.setItem('mySenderPersonCustom', customVal);
+
+    alert("발신기관/컨설턴트 정보가 저장되었습니다.");
+  }
+
+  function loadDefaults() {
+    const savedOrgKey = localStorage.getItem('myOrgKey');
+    const savedPerson = localStorage.getItem('mySenderPerson');
+    const savedCustom = localStorage.getItem('mySenderPersonCustom');
+
+    if(savedOrgKey && document.getElementById('orgSelect')) {
+      document.getElementById('orgSelect').value = savedOrgKey;
+    }
+
+    // 기관에 맞게 컨설턴트 목록 구성 후, 저장된 값이 있으면 선택
+    populateStaffSelect(savedPerson, savedCustom);
+
+    // 과거 버전 호환(직접입력 저장값이 남아있을 때)
+    const legacyName = localStorage.getItem('mySenderName');
+    if((!savedPerson || savedPerson === "__custom__") && !savedCustom && legacyName) {
+      populateStaffSelect(null, legacyName);
+    }
+
+    toggleSenderCustom();
+  }
+
+  function generate() {
+    const date = document.getElementById('date').value;
+    const docNo = document.getElementById('docNo').value;
+    const receiverRaw = document.getElementById('company').value || "";
+    const recv = parseReceiver(receiverRaw);
+    const companyName = recv.company || receiverRaw || "";
+    const receiverGreeting = recv.greeting || "인사담당자님";
+    const jobSelect = document.getElementById('job').value;
+    const jobName = jobSelect === 'custom' ? document.getElementById('jobCustom').value : document.getElementById('job').value;
+    const name = document.getElementById('candidateName').value || "지원자";
+    const note = document.getElementById('candidateNote').value;
+    const orgKey = document.getElementById('orgSelect') ? document.getElementById('orgSelect').value : "main";
+    const orgData = ORG_MAP[orgKey] || ORG_MAP.main;    let senderPerson = document.getElementById('senderPerson') ? document.getElementById('senderPerson').value : "";
+    if(senderPerson === '__custom__') {
+      senderPerson = document.getElementById('senderPersonCustom') ? (document.getElementById('senderPersonCustom').value || '').trim() : '';
+    }
+    const senderFull = (`컨설턴트 ${(senderPerson || '').trim()}`.trim()) || "컨설턴트";
+    const tone = document.getElementById('tone').value;
+    const extra = document.getElementById('extra').value;
+
+    const orgSuffix = (orgData && orgData.name) ? ` - ${orgData.name}` : "";
+    const titleString = `[추천서] ${jobName} 직무 입사지원자(${name}) 추천 건${orgSuffix}`;
+    document.getElementById('generatedTitle').value = titleString;
+    document.getElementById('titleBox').style.display = 'flex';
+
+    // 강점 문구
+    const checkedStrengths = selectedStrengthItems.map(it => it.sentence);
+    let strengthBlock = "";
+    if (checkedStrengths.length > 0) {
+      strengthBlock = `<p>특히, 심층 상담 및 진단 과정을 통해 <b>${name}</b>님은 다음과 같은 핵심 강점을 보유하고 있음을 확인하였습니다.</p>
+        <ul style="background:#f8fafc; padding:15px 20px 15px 35px; border-radius:8px; border:1px solid #e2e8f0; margin:15px 0;">${checkedStrengths.map(s => `<li style="margin-bottom:6px;">${s}</li>`).join('')}</ul>
+        <p>이러한 역량은 귀사의 업무 프로세스에 빠르게 적응하고, 실질적인 성과를 창출하는 데 크게 기여할 것입니다.</p>`;
+    } else {
+      strengthBlock = `<p>상담 과정에서 확인된 <b>${name}</b>님의 직무 수행 능력과 성실한 태도는 귀사의 업무 현장에서도 충분히 발휘될 것으로 확신합니다.</p>`;
+    }
+
+    // 톤 설정
+    let opener = "";
+    let closer = "";
+    
+    if (tone === 'confident') {
+      opener = `안녕하십니까. 귀사의 무궁한 발전을 응원합니다.<br>고용노동부 국민취업지원제도를 통해 직무 역량이 검증된 우수 인재를 귀사에 자신 있게 추천드립니다.`;
+      closer = `단순한 인력 충원을 넘어, 귀사의 성장에 기여할 수 있는 인재라 확신합니다.<br>면접을 통해 구직자의 진면목을 직접 확인해 보시기를 적극 권해드립니다.`;
+    } else if (tone === 'soft') {
+      opener = `안녕하십니까, 담당자님. 평소 귀사의 채용 소식에 깊은 관심을 가지고 있었습니다.<br>저희 기관에서 성실히 취업 준비를 해온 인재 중, 귀사의 인재상에 꼭 맞는 분이 있어 조심스레 추천드립니다.`;
+      closer = `바쁘시겠지만, 잠시 시간을 내어 검토해 주신다면 감사하겠습니다.<br>채용 후에도 안정적인 적응을 위해 저희가 끝까지 돕겠습니다.`;
+    } else { 
+      opener = `안녕하십니까. 귀사의 무궁한 발전을 기원합니다.<br>본 기관은 고용노동부 국민취업지원제도 위탁기관으로서, 사전 상담을 통해 직무 적합성과 근무 의지가 확인된 구직자를 엄선하여 추천해 드리고 있습니다.`;
+      closer = `채용 이후에도 원활한 조직 적응과 장기 근속을 유도하기 위해, 본 기관 차원의 사후 관리 서비스를 지속적으로 제공할 예정입니다.<br>긍정적인 검토를 부탁드립니다.`;
+    }
+
+    // 지원금 안내
+    let incentiveHtml = "";
+    if (document.getElementById('inc_emp').checked || document.getElementById('inc_youth').checked) {
+      incentiveHtml += `<div class="incentive-box"><h3 style="margin:0 0 10px 0; color:#2563eb; font-size:16px;">[기업 혜택] 채용 시 인건비 지원 안내</h3>`;
+      if(document.getElementById('inc_emp').checked) incentiveHtml += makeIncentiveRow(INCENTIVES.emp);
+      if(document.getElementById('inc_youth').checked) {
+        if(document.getElementById('inc_emp').checked) incentiveHtml += `<hr style="border:0; border-top:1px dashed #cbd5e1; margin:15px 0;">`;
+        incentiveHtml += makeIncentiveRow(INCENTIVES.youth);
+      }
+      incentiveHtml += `</div>`;
+    }
+
+    // ★ 수신/발신자 정보 헤더 생성 (디자인 개선) ★
+    const headerInfo = `
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 30px;">
+        <div style="display: flex; align-items: center; margin-bottom: 10px;">
+          <div style="width: 60px; font-size: 13px; color: #64748b; font-weight: 700; letter-spacing: -0.5px;">수신</div>
+          <div style="flex: 1; font-size: 15px; color: #1e293b; font-weight: 600; padding-left: 10px; border-left: 2px solid #cbd5e1;">
+            ${companyName || "(기업명 미입력)"} 
+            <span style="color:#94a3b8; font-weight:400; margin:0 8px;">|</span> 
+            <span style="color:#0f172a;">${receiverGreeting}</span>
+          </div>
+        </div>
+        
+        <div style="display: flex; align-items: center;">
+          <div style="width: 60px; font-size: 13px; color: #64748b; font-weight: 700; letter-spacing: -0.5px;">발신</div>
+          <div style="flex: 1; font-size: 15px; color: #1e293b; padding-left: 10px; border-left: 2px solid #cbd5e1;">
+            <span style="font-weight:600;">${orgData.name}</span>
+            <span style="color:#cbd5e1; margin:0 8px;">/</span>
+            ${senderFull}
+          </div>
+        </div>
+      </div>
+    `;
+
+    // 본문 생성 (헤더 정보 포함)
+    const mailBody = `<div style="font-family:'Malgun Gothic', sans-serif; font-size:15px; line-height:1.7; color:#333;">${headerInfo}${opener}<br><br>금번 추천드리는 <b>${name}</b>님은 <b>${jobName}</b> 직무 수행에 필요한 역량을 갖추고 있으며, ${note ? `(${note})` : ""} 무엇보다 확고한 취업 의지를 가지고 있습니다.<br><br>${strengthBlock}${extra ? `<p style="background:#fff7ed; padding:12px; border-left:4px solid #f97316; margin:15px 0; border-radius:4px;"><b>📌 추가 참고사항:</b> ${extra.replace(/\n/g, '<br>')}</p>` : ""}${closer}<br><br>감사합니다.<br><br>${incentiveHtml}</div>`;
+
+    document.getElementById('mailContent').innerHTML = mailBody;
+    
+    // 서명 영역
+    document.getElementById('signatureArea').innerHTML = `
+      <div style="font-size:14px; color:#666; line-height:1.6;">
+        <div style="font-weight:700; color:#0f172a;">${orgData.name}</div>
+        <div>${orgData.addr}</div>
+        <div>${orgData.tel}</div>
+        <div>${orgData.fax}</div>
+        <div style="margin-top:10px; font-size:16px; color:#000; font-weight:bold;">${senderFull}</div>
+      </div>`;
+  }
+
+  function makeIncentiveRow(data) {
+    return `<div style="margin-bottom:8px;"><div style="font-weight:bold; color:#1e293b;">· ${data.title} <span style="font-weight:normal; font-size:13px; color:#64748b;">(${data.sub})</span></div><div style="font-size:13px; color:#475569; margin-top:4px; line-height:1.5;">${data.desc}</div><div style="margin-top:6px;"><a href="${data.link}" target="_blank" style="font-size:13px; font-weight:bold; color:#2563eb; text-decoration:underline;">📎 상세 지원요건 확인하기</a></div></div>`;
+  }
+
+  async function copyTitle() {
+    const title = document.getElementById('generatedTitle').value;
+    if(!title) return;
+    try { await navigator.clipboard.writeText(title); alert("제목이 복사되었습니다!"); } catch(e) { alert("복사 실패. 직접 드래그해서 복사해주세요."); }
+  }
+
+  async function copyMail() {
+    const content = document.getElementById('mailContent').innerHTML;
+    const sign = document.getElementById('signatureArea').innerHTML;
+    const fullHtml = `<div style="font-family:'Malgun Gothic', sans-serif; color:#333; max-width:700px;">${content}<br><div style="border-top:1px solid #ddd; margin-top:30px; padding-top:20px;">${sign}</div></div>`;
+    try {
+      const blob = new Blob([fullHtml], { type: "text/html" });
+      const item = new ClipboardItem({ "text/html": blob });
+      await navigator.clipboard.write([item]);
+      const btn = document.querySelector('.btn-secondary');
+      const originalText = btn.innerText;
+      btn.innerText = "✅ 복사 완료!";
+      btn.style.background = "#dcfce7";
+      setTimeout(() => { btn.innerText = originalText; btn.style.background = "white"; }, 2000);
+    } catch (e) { alert("복사에 실패했습니다."); }
+  }
+
+  function resetAll() {
+    if(confirm("입력된 내용을 모두 지우시겠습니까?")) { location.reload(); }
+  }
+</script>
+</body>
+</html>
